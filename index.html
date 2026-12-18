@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1e2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日常まとめ">
+<title>日常まとめ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+:root{--ink:#10262e;--teal:#0e2a33;--teal2:#14505f;--cream:#fff6e5;--orange:#ff7a3c;--red:#e83a3a;--pink:#ff9eb5;--gold:#ffc24b;--card:rgba(255,246,229,.96);--muted:#6b7c82}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{height:100vh;height:100dvh}
+body.locked{position:fixed;inset:0;width:100%}
+body{font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--cream);overflow:hidden;background:#0b1e2a}
+.scene{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;background:#0b1e2a}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center 22%;transform:scale(1.02);opacity:0;transition:opacity .6s ease}
+.bg.ready{opacity:1}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,18,28,.72) 0%,rgba(5,18,28,.05) 28%,rgba(5,18,28,.02) 55%,rgba(5,18,28,.55) 100%)}
+.wxfx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.wxfx i{position:absolute;top:-12%;display:block;background:rgba(190,225,255,.75);width:1.5px;height:52px;border-radius:2px;transform:rotate(14deg);animation:rain linear infinite}
+.wxfx.snow i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.9);transform:none;animation-name:snow}
+@keyframes rain{to{transform:translate(-14vh,118vh) rotate(14deg)}}
+@keyframes snow{to{transform:translate(4vw,118vh)}}
+.ui{position:relative;z-index:4;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 14px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 14px)}
+header{display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.date{font-size:clamp(28px,8vw,40px);font-weight:900;letter-spacing:.02em;line-height:1}
+.clock{text-align:right}.clock .time{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.wx{font-size:12px;letter-spacing:.14em;color:var(--gold);margin-top:3px;font-weight:700}
+.brand{margin-top:6px;font-family:Georgia,serif;font-style:italic;font-size:15px;color:#ffd9e2;text-shadow:0 0 12px rgba(232,58,58,.9)}
+main{flex:1;position:relative;min-height:0}
+.rail{position:absolute;top:8px;display:flex;flex-direction:column;gap:10px}
+.rail.left{left:0}.rail.right{right:0}
+.rail button{appearance:none;border:1px solid rgba(255,246,229,.35);background:rgba(8,28,38,.55);backdrop-filter:blur(6px);color:var(--cream);border-radius:16px;width:64px;min-height:56px;padding:9px 2px 7px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rail button:active{transform:scale(.95)}
+.rail .ico{font-size:21px;line-height:1}.rail .lbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.bubble{position:absolute;left:8px;right:8px;bottom:10px;min-height:44px;background:var(--card);color:var(--ink);border:0;border-radius:16px;padding:12px 14px;font:inherit;font-size:13.5px;line-height:1.45;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.4);cursor:pointer}
+.bubble b{color:var(--red)}
+.ticket{background:var(--card);color:var(--ink);border-radius:18px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.45);border:0;width:100%;text-align:left;font:inherit;cursor:pointer;padding:0}
+.ticket{flex:none}.ticket .col{padding:12px 14px 13px;min-width:0}
+.ticket .list{min-height:calc(13.5px * 1.35 * 3 + 18px)}.ticket .col.today{background:linear-gradient(180deg,#fff9ec,#ffe9c9)}
+.ticket .col+.col{border-left:2px dashed rgba(16,38,46,.25)}
+.ticket h2{margin:0 0 7px;font-size:11px;letter-spacing:.3em;color:var(--red)}.ticket .tomorrow h2{color:var(--teal2)}
+.ev{display:flex;gap:8px;font-size:13.5px;line-height:1.35;padding:3px 0;align-items:flex-start}
+.ev time{font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal2);flex:none}
+.ev span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-width:0}.ev.more{color:var(--muted);font-size:12px}.empty{font-size:13px;color:var(--muted)}
+.overlay{position:fixed;inset:0;height:var(--vvh,100dvh);background:rgba(4,18,24,.62);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:10;overscroll-behavior:contain}
+.overlay.open{display:flex}
+.sheet{background:var(--cream);color:var(--ink);width:min(560px,100%);max-height:min(86dvh,calc(var(--vvh,100dvh) - 24px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-padding-bottom:20px;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet-head h2{margin:0;font-family:Georgia,serif;font-style:italic;font-size:26px}
+.close{width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:var(--cream);font-size:20px;cursor:pointer;flex:none}
+.day{margin:14px 0 5px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--red);font-weight:800}
+.row{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid rgba(16,38,46,.1);font-size:15px;overflow-wrap:anywhere}.row>div{min-width:0}
+.row time{font-weight:800;color:var(--teal2);font-variant-numeric:tabular-nums;flex:none;width:52px}
+.row .where{color:var(--muted);font-size:13px}
+.bring-item{display:flex;gap:10px;align-items:center;min-height:44px;padding:10px 2px;cursor:pointer;border-bottom:1px solid rgba(16,38,46,.1);font-size:15px}
+.bring-item input{width:24px;height:24px;accent-color:var(--red);flex:none;margin:0}
+.bring-item.done .t{text-decoration:line-through;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:8px}
+.bring-event{margin:16px 0 4px}
+.bring-event h3{margin:0 0 2px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.bring-event .when{font-size:12px;color:var(--muted);font-weight:700}
+.bring-event.near h3{font-size:18px}
+.bring-event.near .bring-item{font-size:16.5px;padding:12px 2px}
+/* OWN PACE admin: deep teal x sunset orange */
+.sheet.ownpace{background:linear-gradient(180deg,#0b3542,#08222e);color:#fff6e5}
+.sheet.ownpace .sheet-head h2{color:#ffb27a}
+.sheet.ownpace .close{background:#ff7a3c;color:#fff6e5}
+.op-next{background:rgba(255,122,60,.14);border:1px solid rgba(255,154,92,.55);border-radius:16px;padding:14px}
+.op-next .when{font-size:12px;letter-spacing:.18em;color:#ffc24b;font-weight:800}
+.op-next h3{margin:5px 0 3px;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
+.op-next p{margin:3px 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.op-sec{margin:18px 0 6px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#ffb27a;font-weight:800}
+.op-links{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.op-links a{display:flex;align-items:center;min-height:48px;padding:10px 12px;border-radius:13px;background:rgba(255,246,229,.08);border:1px solid rgba(255,246,229,.22);color:#fff6e5;text-decoration:none;font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.op-count{display:flex;align-items:center;gap:12px;background:rgba(255,246,229,.08);border:1px solid rgba(255,246,229,.22);border-radius:14px;padding:12px}
+.op-count label{font-size:14px;font-weight:700;line-height:1.4}
+.op-count input{width:84px;min-height:48px;font:inherit;font-size:20px;font-weight:800;text-align:center;border-radius:11px;border:1px solid rgba(255,154,92,.7);background:#08222e;color:#fff6e5}
+.op-item{display:flex;gap:10px;align-items:center;min-height:48px;padding:11px 2px;cursor:pointer;border-bottom:1px solid rgba(255,246,229,.14);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.op-item input{width:24px;height:24px;accent-color:#ff7a3c;flex:none;margin:0}
+.op-item.done .t{text-decoration:line-through;color:rgba(255,246,229,.55)}
+.sheet.ownpace .hint{color:rgba(255,246,229,.65)}
+/* Memories stats */
+.mem-month{margin:6px 0 22px}
+.mem-month h3{margin:0 0 8px;font-size:13px;letter-spacing:.3em;color:var(--red);font-weight:900}
+.mem-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mem-big .n{font-size:64px;font-weight:900;line-height:1;color:var(--teal)}
+.mem-big .unit{font-size:18px;font-weight:800}
+.mem-big .sub{font-size:14px;color:var(--muted);font-weight:700}
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.mem-cell{background:rgba(20,80,95,.07);border-radius:14px;padding:11px 8px;text-align:center;min-width:0}
+.mem-cell .n{font-size:30px;font-weight:900;color:var(--teal2);line-height:1.1}
+.mem-cell .l{font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.mem-places{margin-top:12px;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
+.mem-places b{color:var(--teal2)}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="bg" id="bg" aria-hidden="true"></div>
+  <div class="wxfx" id="wxfx" aria-hidden="true"></div>
+  <div class="ui">
+    <header>
+      <div><div class="date" id="dateline">—</div><div class="brand">Louie's Diner</div></div>
+      <div class="clock"><div class="time" id="clock">--:--</div><div class="wx" id="wx">FUKUOKA</div></div>
+    </header>
+    <main>
+      <nav class="rail left" aria-label="Schedule and memories">
+        <button type="button" data-open="schedule"><span class="ico">🗓️</span><span class="lbl">Schedule</span></button>
+        <button type="button" data-open="memories"><span class="ico">📸</span><span class="lbl">Memories</span></button>
+      </nav>
+      <nav class="rail right" aria-label="Bring and OWN PACE">
+        <button type="button" data-open="bring"><span class="ico">🎒</span><span class="lbl">Bring</span></button>
+        <button type="button" data-open="ownpace"><span class="ico">🏀</span><span class="lbl">OWN PACE</span></button>
+      </nav>
+      <button class="bubble" id="bubble" type="button" aria-label="Open schedule"></button>
+    </main>
+    <button class="ticket" id="ticket" type="button" aria-label="Today and tomorrow schedule">
+      <div class="col today"><h2>TODAY</h2><div class="list" id="todayList"></div></div>
+      <div class="col tomorrow"><h2>TOMORROW</h2><div class="list" id="tomorrowList"></div></div>
+    </button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet">
+    <div class="sheet-head"><h2 id="sheetTitle">Schedule</h2><button class="close" id="closeBtn" type="button" aria-label="Close">×</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Schedule: real calendar export 2026-12-18 (90 days), published with
+   the owner's approval. Bring items are inferred from event titles. */
+const DATA={
+schedule:[
+ {date:"2026-12-18",time:"10:15",title:"49ers @ チャージャーズ",where:"SoFi Stadium"},
+ {date:"2026-12-19",time:"09:00",title:"OKC @ Hornets",where:"Spectrum Center"},
+ {date:"2026-12-19",time:"17:00",title:"バスケ｜さざんぴあ博多（右）｜初心者DAY",where:"さざんぴあ博多（右）"},
+ {date:"2026-12-20",time:"19:00",title:"バスケ交流戦＠城南体育館",where:"城南体育館"},
+ {date:"2026-12-21",time:"09:00",title:"OKC @ Hawks",where:"State Farm Arena"},
+ {date:"2026-12-22",time:"19:00",title:"バスケ＠福岡中学校",where:"福岡中学校"},
+ {date:"2026-12-23",time:"10:00",title:"OKC vs Pistons",where:"Paycom Center"},
+ {date:"2026-12-24",time:"10:00",title:"OKC @ Pelicans",where:"Smoothie King Center"},
+ {date:"2026-12-24",time:"20:00",title:"バスケ｜中央体育館（奥）｜通常開催",where:"中央体育館（奥）"},
+ {date:"2026-12-25",time:"All day",title:"クリスマス",where:""},
+ {date:"2026-12-25",time:"20:00",title:"OWN PACE クリスマスバスケ",where:"西体育館"},
+ {date:"2026-12-26",time:"10:00",title:"OKC @ Timberwolves",where:"Target Center"},
+ {date:"2026-12-26",time:"11:00",title:"土曜出勤",where:""},
+ {date:"2026-12-26",time:"18:00",title:"会社の忘年会（仮）",where:""},
+ {date:"2026-12-27",time:"19:00",title:"バスケ（片手間バスケ・舞鶴中学校）",where:"舞鶴中学校"},
+ {date:"2026-12-28",time:"05:30",title:"OKC @ Rockets",where:"Toyota Center"},
+ {date:"2026-12-28",time:"06:25",title:"49ers @ チーフス",where:"Arrowhead Stadium"},
+ {date:"2026-12-28",time:"10:00",title:"マイナンバーカード再発行手続き",where:"福岡市中央区役所"},
+ {date:"2026-12-28",time:"18:00",title:"PBQ忘年会",where:""},
+ {date:"2026-12-30",time:"10:00",title:"OKC vs Bucks",where:"Paycom Center"},
+ {date:"2026-12-30",time:"12:00",title:"バスケ＠桧原",where:"桧原"},
+ {date:"2026-12-31",time:"All day",title:"大晦日",where:""},
+ {date:"2026-12-31",time:"All day",title:"大牟田へ行く",where:"大牟田市"},
+ {date:"2027-01-01",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-01",time:"All day",title:"元日",where:""},
+ {date:"2027-01-01",time:"10:00",title:"OKC vs Heat",where:"Paycom Center"},
+ {date:"2027-01-02",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-02",time:"All day",title:"銀行休業日",where:""},
+ {date:"2027-01-03",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-03",time:"All day",title:"銀行休業日",where:""},
+ {date:"2027-01-03",time:"10:00",title:"OKC vs Jazz",where:"Paycom Center"},
+ {date:"2027-01-04",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-04",time:"10:00",title:"OKC vs Kings",where:"Paycom Center"},
+ {date:"2027-01-04",time:"10:20",title:"49ers vs イーグルス",where:"Levi's Stadium"},
+ {date:"2027-01-07",time:"09:30",title:"OKC @ 76ers",where:"Xfinity Mobile Arena"},
+ {date:"2027-01-08",time:"09:00",title:"OKC @ Wizards",where:"Capital One Arena"},
+ {date:"2027-01-09",time:"11:00",title:"土曜出勤",where:""},
+ {date:"2027-01-10",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-11",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-11",time:"All day",title:"成人の日",where:""},
+ {date:"2027-01-11",time:"08:00",title:"OKC @ Magic",where:"Kia Center"},
+ {date:"2027-01-14",time:"11:30",title:"OKC vs Rockets",where:"Paycom Center"},
+ {date:"2027-01-16",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-16",time:"10:00",title:"OKC vs Jazz",where:"Paycom Center"},
+ {date:"2027-01-17",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-18",time:"05:30",title:"OKC vs Trail Blazers",where:"Paycom Center"},
+ {date:"2027-01-19",time:"10:00",title:"OKC @ Mavericks",where:"American Airlines Center"},
+ {date:"2027-01-21",time:"10:00",title:"OKC @ Pelicans",where:"Smoothie King Center"},
+ {date:"2027-01-23",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-23",time:"10:00",title:"OKC vs Grizzlies",where:"Paycom Center"},
+ {date:"2027-01-24",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-25",time:"10:30",title:"OKC @ Warriors",where:"Chase Center"},
+ {date:"2027-01-27",time:"13:00",title:"OKC @ Lakers",where:"Crypto.com Arena"},
+ {date:"2027-01-29",time:"10:00",title:"OKC vs Grizzlies",where:"Paycom Center"},
+ {date:"2027-01-30",time:"11:00",title:"土曜出勤",where:""},
+ {date:"2027-01-31",time:"All day",title:"会社休み",where:""},
+ {date:"2027-01-31",time:"05:00",title:"OKC vs Nuggets",where:"Paycom Center"},
+ {date:"2027-02-03",time:"All day",title:"節分",where:""},
+ {date:"2027-02-11",time:"All day",title:"建国記念の日",where:""},
+ {date:"2027-02-17",time:"20:00",title:"ももち体育館",where:""},
+ {date:"2027-02-23",time:"All day",title:"天皇誕生日",where:""},
+ {date:"2027-03-03",time:"All day",title:"雛祭り",where:""},
+],
+/* Monthly stats, recomputed by the daily update from the calendar.
+   hoops = title contains バスケ (excl. 日本代表 viewing) + OWN PACE session.
+   places = basketball venues, court suffixes stripped, top 3. */
+stats:{updated:"2026-12-18",months:[
+ {month:"2026-12",label:"12月",hoopsDone:8,hoopsPlanned:7,
+  places:[["舞鶴中学校",3],["中央体育館",3],["福岡中学校",2]],
+  drink:2,okc:13,sf:4},
+ {month:"2026-11",label:"11月",hoopsDone:12,hoopsPlanned:0,
+  places:[["舞鶴中学校",5],["中央体育館",2],["さいとぴあ",1]],
+  drink:1,okc:15,sf:4},
+]}
+};
+const SCHEDULE=DATA.schedule;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dateStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return dateStr(d);}
+function dayLabel(ds){if(ds===addDays(0))return"Today";if(ds===addDays(1))return"Tomorrow";
+ const d=new Date(ds+"T00:00:00");
+ return d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});}
+
+/* background rotation: 42 scenes in scenes/scene-XX.js, loaded on demand.
+   Index = sorted source filename order. Tags from filenames:
+   w=winter s=spring u=summer a=autumn r=rain n=snow, ""=all-year.
+   Weighted by season (month), cached Fukuoka weather, reve x2.
+   Avoid immediate repeat. */
+(function(){
+ const TAGS=["","","","","","","","","r","ar","w","wn","s","u","w","","","","","u","","w","","","a","","","","w","r","wn","w","","s","u","","","","","","",""];
+ const TOTAL=TAGS.length, REVE=[9,10,11,12,13,14];
+ const month=new Date().getMonth()+1;
+ const season=(month===12||month<=2)?"w":month<=5?"s":month<=8?"u":"a";
+ const opposite={w:"u",u:"w",s:"a",a:"s"}[season];
+ let wx=null; try{const c=JSON.parse(localStorage.getItem("nichijo-wx")||"null");
+  if(c&&Date.now()-c.at<6*3600*1000)wx=c;}catch(e){}
+ const weight=n=>{const t=TAGS[n];let v=REVE.includes(n)?2:1;
+  if(t.includes(season))v*=3; else if(t.includes(opposite))v*=0.12;
+  else if(/[wsua]/.test(t))v*=0.55;
+  if(wx){
+   if(wx.kind==="rain")v*=t.includes("r")?4:t.includes("n")?0.2:0.8;
+   else if(wx.kind==="snow")v*=t.includes("n")?5:t.includes("r")?0.2:0.8;
+   else v*=t.includes("r")||t.includes("n")?0.35:1;
+   if(typeof wx.temp==="number"){
+    if(wx.temp<=8&&t.includes("w"))v*=1.6;
+    if(wx.temp>=27&&t.includes("u"))v*=1.6;
+    if(wx.temp>=27&&t.includes("w"))v*=0.3;
+    if(wx.temp<=8&&t.includes("u"))v*=0.3;
+   }
+  } else if(t.includes("r")||t.includes("n"))v*=0.6;
+  return v;};
+ let last=-1; try{last=parseInt(localStorage.getItem("nichijo-scene")||"-1",10);}catch(e){}
+ const weights=[];let sum=0;
+ for(let n=0;n<TOTAL;n++){const v=n===last?0:weight(n);weights.push(v);sum+=v;}
+ let pick=Math.random()*sum,i=0;
+ while(i<TOTAL-1&&(pick-=weights[i])>0)i++;
+ try{localStorage.setItem("nichijo-scene",String(i));}catch(e){}
+ const bg=$("#bg");
+ const show=src=>{const img=new Image();
+  const go=()=>{bg.style.backgroundImage=`url("${src}")`;requestAnimationFrame(()=>bg.classList.add("ready"));};
+  img.onload=()=>{if(img.decode)img.decode().then(go).catch(go);else go();};
+  img.onerror=go; /* dark base stays; never a white flash */
+  img.src=src;};
+ let tries=0;
+ const load=n=>{window.__scene=null;
+  const s=document.createElement("script");
+  s.src="scenes/scene-"+String(n).padStart(2,"0")+".js";
+  s.onload=()=>{if(window.__scene)show(window.__scene);else if(++tries<3)load((n+1)%TOTAL);};
+  s.onerror=()=>{if(++tries<3)load((n+1)%TOTAL);};
+  document.head.appendChild(s);};
+ load(i);
+})();
+
+/* clock */
+function tick(){const n=new Date();
+ $("#clock").textContent=n.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+ $("#dateline").textContent=n.toLocaleDateString("en-US",{month:"numeric",day:"numeric"})+" "+n.toLocaleDateString("en-US",{weekday:"short"}).toUpperCase();}
+tick();setInterval(tick,30000);
+
+/* weather: Open-Meteo Fukuoka, fail silently */
+let wxText="";
+(function(){
+ const url="https://api.open-meteo.com/v1/forecast?latitude=33.59&longitude=130.40&current=temperature_2m,weather_code&timezone=Asia%2FTokyo";
+ fetch(url).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+  const c=d.current||{};const code=c.weather_code;const temp=Math.round(c.temperature_2m);
+  const label=code===0?"CLEAR":code<=2?"FAIR":code===3?"CLOUDY":code===45||code===48?"FOG":
+   (code>=51&&code<=57)?"DRIZZLE":(code>=61&&code<=67)||(code>=80&&code<=82)?"RAIN":
+   (code>=71&&code<=77)||code===85||code===86?"SNOW":code>=95?"STORM":"—";
+  wxText=`${temp}°C ${label.toLowerCase()}`;
+  try{localStorage.setItem("nichijo-wx",JSON.stringify({
+   kind:(label==="RAIN"||label==="DRIZZLE"||label==="STORM")?"rain":label==="SNOW"?"snow":"dry",
+   temp:c.temperature_2m,at:Date.now()}));}catch(e){}
+  $("#wx").textContent=`FUKUOKA ${temp}°C ${label}`;
+  const fx=$("#wxfx");
+  if(label==="RAIN"||label==="DRIZZLE"||label==="STORM"||label==="SNOW"){
+   fx.className="wxfx"+(label==="SNOW"?" snow":"");
+   const n=label==="SNOW"?46:64;let html="";
+   for(let i=0;i<n;i++)html+=`<i style="left:${Math.random()*104-2}%;animation-duration:${(label==="SNOW"?5.5:0.75)+Math.random()*(label==="SNOW"?4:0.5)}s;animation-delay:${-Math.random()*6}s;opacity:${0.35+Math.random()*0.55}"></i>`;
+   fx.innerHTML=html;
+  }
+  renderBubble();
+ }).catch(()=>{});
+})();
+
+/* ticket + bubble */
+const eventsFor=ds=>SCHEDULE.filter(e=>e.date===ds);
+const upcoming=()=>SCHEDULE.filter(e=>e.date>=addDays(0));
+function renderTicket(el,ds){const evs=eventsFor(ds);
+ if(!evs.length){el.innerHTML='<div class="empty">Nothing planned</div>';return;}
+ el.innerHTML=evs.slice(0,3).map(e=>`<div class="ev"><time>${esc(e.time)}</time><span>${esc(e.title)}</span></div>`).join("")
+  +(evs.length>3?`<div class="ev more">+${evs.length-3} more</div>`:"");}
+renderTicket($("#todayList"),addDays(0));renderTicket($("#tomorrowList"),addDays(1));
+function enTitle(t){const map=[["チャージャーズ","Chargers"],["チーフス","Chiefs"],["クリスマスバスケ","Christmas basketball"],["クリスマス","Christmas"],["バスケ交流戦","basketball exchange game"],["片手間バスケ","Katatema basketball"],["バスケ","basketball"],["初心者DAY","beginner day"],["通常開催","regular session"],["土曜出勤","Saturday work"],["会社の忘年会（仮）","company year-end party (tentative)"],["忘年会","year-end party"],["マイナンバーカード再発行手続き","My Number card reissue"],["大晦日","New Year's Eve"],["大牟田へ行く","a trip to Omuta"],["元日","New Year's Day"],["会社休み","a day off work"]];
+ let s=t;for(const [ja,en] of map)s=s.split(ja).join(en);
+ s=s.replace(/[\u3040-\u30ff\u3400-\u9fff]+/g,"").replace(/[｜＠@（）()]/g," ").replace(/\s+/g," ").trim();
+ return s||"plans";}
+function renderBubble(){
+ const up=upcoming().filter(e=>e.time!=="All day");
+ const a=up[0],b=up[1];
+ let m="Hey, reve's already at the counter and Louie's got the coffee on. ";
+ if(a)m+=`${dayLabel(a.date)==="Today"?"Today":dayLabel(a.date)==="Tomorrow"?"Tomorrow":dayLabel(a.date)} you've got <b>${esc(enTitle(a.title))}</b> at ${esc(a.time)}. `;
+ if(b)m+=`Then ${dayLabel(b.date)==="Today"?"later today":dayLabel(b.date)==="Tomorrow"?"tomorrow":dayLabel(b.date)} brings ${esc(enTitle(b.title))} at ${esc(b.time)}${wxText?` — Fukuoka's sitting at ${esc(wxText)} right now`:""}.`;
+ const hoops=[a,b].some(e=>e&&/バスケ|OWN PACE/.test(e.title));
+ m+=hoops?" Don't forget your indoor shoes — check the Bring list before you head out.":" Tap for the full schedule, and check Bring before you head out.";
+ $("#bubble").innerHTML=m;
+}
+renderBubble();
+
+/* modal */
+const overlay=$("#overlay"),sheet=$("#sheet"),sheetTitle=$("#sheetTitle"),sheetBody=$("#sheetBody");
+let lastFocus=null;
+const VIEWS={schedule:renderSchedule,bring:renderBring,ownpace:renderOwnPace,memories:renderMemories};
+function syncViewport(){const vv=window.visualViewport;
+ document.documentElement.style.setProperty("--vvh",(vv?vv.height:window.innerHeight)+"px");}
+if(window.visualViewport){visualViewport.addEventListener("resize",syncViewport);visualViewport.addEventListener("scroll",syncViewport);}
+syncViewport();
+function openSheet(kind){lastFocus=document.activeElement;syncViewport();
+ document.body.classList.add("locked");
+ VIEWS[kind]();overlay.classList.add("open");
+ $("#closeBtn").focus();}
+function closeSheet(){overlay.classList.remove("open");document.body.classList.remove("locked");if(lastFocus)lastFocus.focus();}
+$("#closeBtn").addEventListener("click",closeSheet);
+overlay.addEventListener("click",e=>{if(e.target===overlay)closeSheet();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("open")&&!e.isComposing)closeSheet();});
+document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openSheet(b.dataset.open)));
+$("#ticket").addEventListener("click",()=>openSheet("schedule"));
+$("#bubble").addEventListener("click",()=>openSheet("schedule"));
+
+function renderSchedule(){sheet.classList.remove("ownpace");sheetTitle.textContent="Schedule";
+ const up=upcoming(),shown=up.slice(0,30),rest=up.length-shown.length;
+ const dates=[...new Set(shown.map(e=>e.date))].sort();
+ sheetBody.innerHTML=(dates.length?dates.map(ds=>`<div class="day">${esc(dayLabel(ds))}</div>`+
+  shown.filter(e=>e.date===ds).map(e=>`<div class="row"><time>${esc(e.time)}</time><div>${esc(e.title)} <span class="where">${esc(e.where)}</span></div></div>`).join("")
+ ).join(""):'<p class="empty">Nothing planned.</p>')
+ +(rest>0?`<p class="hint">+${rest} more</p>`:"")
+ +`<p class="hint">Calendar snapshot from Dec 18, 2026 (90 days).</p>`;}
+
+/* bring list: inferred from upcoming schedule, next 7 days */
+function bringItems(e){
+ const t=e.title+" "+(e.where||"");
+ if(/OWN PACE/.test(t))return["室内シューズ","運動着","白シャツ","黒シャツ","飲み物","ボール","ビブス"];
+ if(/バスケ|体育館/.test(t))return["室内シューズ","運動着","白シャツ","黒シャツ","飲み物","参加費300円"];
+ if(/マイナンバー/.test(t))return["本人確認書類","現金"];
+ if(/忘年会|飲み会/.test(t))return["財布","スマホ充電"];
+ if(/土曜出勤|出勤|仕事/.test(t))return["いつもの仕事セット"];
+ if(/OKC|49ers/.test(t))return["配信確認"];
+ if(/大牟田/.test(t))return["帰省セット"];
+ return null;
+}
+const BRING_KEY="nichijo-bring-v1";
+function loadBring(){try{const v=JSON.parse(localStorage.getItem(BRING_KEY));if(v&&typeof v==="object")return v;}catch(e){}return{};}
+function renderBring(){sheet.classList.remove("ownpace");sheetTitle.textContent="Bring";
+ const today=addDays(0),tomorrow=addDays(1),limit=addDays(6);
+ const evs=upcoming().filter(e=>e.date<=limit)
+  .map(e=>({e,items:bringItems(e)})).filter(x=>x.items);
+ if(!evs.length){sheetBody.innerHTML='<p class="empty">今後7日間、持ち物のある予定はありません。</p>';return;}
+ const state=loadBring();
+ sheetBody.innerHTML=evs.map(({e,items})=>{
+  const near=e.date===today||e.date===tomorrow;
+  const rows=items.map(item=>{
+   const key=`${e.date}|${e.time}|${e.title}|${item}`;
+   const done=!!state[key];
+   return `<label class="bring-item ${done?"done":""}"><input type="checkbox" data-bring="${esc(key)}" ${done?"checked":""}><span class="t">${esc(item)}</span></label>`;
+  }).join("");
+  return `<section class="bring-event ${near?"near":""}"><div class="when">${esc(dayLabel(e.date))} ${esc(e.time)}${e.where?" · "+esc(e.where):""}</div><h3>${esc(e.title)}</h3>${rows}</section>`;
+ }).join("")+`<p class="hint">チェックはこの端末に保存されます。</p>`;
+ sheetBody.querySelectorAll("[data-bring]").forEach(cb=>cb.addEventListener("change",()=>{
+  const st=loadBring();st[cb.dataset.bring]=cb.checked;
+  try{localStorage.setItem(BRING_KEY,JSON.stringify(st));}catch(err){}
+  cb.closest(".bring-item").classList.toggle("done",cb.checked);
+ }));}
+
+
+/* OWN PACE admin */
+const OP_KEY="nichijo-ownpace-v1";
+function loadOp(){try{const v=JSON.parse(localStorage.getItem(OP_KEY));if(v&&typeof v==="object")return v;}catch(e){}return{count:"",checks:{}};}
+function saveOp(v){try{localStorage.setItem(OP_KEY,JSON.stringify(v));}catch(e){}}
+function renderOwnPace(){sheet.classList.add("ownpace");sheetTitle.textContent="OWN PACE";
+ const st=loadOp();st.checks=st.checks||{};
+ const links=[["公式HP","https://reveshun1204.github.io/ownpace/index.html"],
+  ["Instagram","https://www.instagram.com/ownpace_/"],
+  ["Threads","https://www.threads.com/@ownpace_/"],
+  ["スポーツやろうよ！","https://www.net-menber.com/look/data/239051.html"],
+  ["公式LINE","https://lin.ee/PYhGUOs"]];
+ const tasks=["DM確認","参加者リスト更新","前日リマインド送信","当日ボール・ビブス","終了後プロフィール文を戻す"];
+ sheetBody.innerHTML=
+  `<section class="op-next"><div class="when">NEXT · 2026-12-25 FRI 20:00–22:00</div>
+   <h3>クリスマスバスケ ＠ 西体育館</h3>
+   <p>参加希望はInstagram DMへ。ストーリー／Threadsは12/24まで毎日投稿。</p></section>
+   <div class="op-sec">Participants</div>
+   <div class="op-count"><label for="opCount">参加者数</label>
+   <input id="opCount" type="number" inputmode="numeric" min="0" value="${esc(st.count||"")}" placeholder="0"><span>人</span></div>
+   <div class="op-sec">Checklist</div>`+
+  tasks.map(t=>`<label class="op-item ${st.checks[t]?"done":""}"><input type="checkbox" data-op="${esc(t)}" ${st.checks[t]?"checked":""}><span class="t">${esc(t)}</span></label>`).join("")+
+  `<div class="op-sec">Links</div><div class="op-links">`+
+  links.map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")+
+  `</div><p class="hint">チェックと人数はこの端末に保存されます。</p>`;
+ $("#opCount").addEventListener("input",e=>{const v=loadOp();v.count=e.target.value;saveOp(v);});
+ sheetBody.querySelectorAll("[data-op]").forEach(cb=>cb.addEventListener("change",()=>{
+  const v=loadOp();v.checks=v.checks||{};v.checks[cb.dataset.op]=cb.checked;saveOp(v);
+  cb.closest(".op-item").classList.toggle("done",cb.checked);
+ }));}
+
+/* Memories: monthly stats */
+function renderMemories(){sheet.classList.remove("ownpace");sheetTitle.textContent="Memories";
+ const months=(DATA.stats&&DATA.stats.months)||[];
+ sheetBody.innerHTML=months.map(m=>`<section class="mem-month">
+  <h3>${esc(m.label)} BASKETBALL</h3>
+  <div class="mem-big"><span class="n">${m.hoopsDone}</span><span class="unit">回</span>
+  ${m.hoopsPlanned?`<span class="sub">＋予定 ${m.hoopsPlanned}回</span>`:""}</div>
+  <div class="mem-places">${m.places.map(([name,n],i)=>`${i+1}. <b>${esc(name)}</b> ${n}回`).join("<br>")}</div>
+  <div class="mem-grid">
+   <div class="mem-cell"><div class="n">${m.drink}</div><div class="l">飲み会</div></div>
+   <div class="mem-cell"><div class="n">${m.okc}</div><div class="l">OKC観戦</div></div>
+   <div class="mem-cell"><div class="n">${m.sf}</div><div class="l">49ers観戦</div></div>
+  </div></section>`).join("")
+  +`<p class="hint">カレンダー集計（${esc(DATA.stats.updated)}更新）。12/25 OWN PACE含む。</p>`;}
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

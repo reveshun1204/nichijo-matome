@@ -1,0 +1,39 @@
+{
+  "background_color": "#0b1e2a",
+  "description": "Louie's Diner daily summary prototype: today, tomorrow, tasks, memo. Demo data only.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "ja",
+  "name": "日常まとめ",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "日常まとめ",
+  "start_url": "./index.html",
+  "theme_color": "#0b1e2a",
+  "id": "./index.html"
+}
