@@ -149,11 +149,10 @@ main{flex:1;position:relative;min-height:0}
 
 <script>
 "use strict";
-/* Schedule: real calendar export 2026-12-22 (90 days), published with
+/* Schedule: real calendar export 2026-12-23 (90 days), published with
    the owner's approval. Bring items are inferred from event titles. */
 const DATA={
 schedule:[
- {date:"2026-12-22",time:"19:00",title:"バスケ＠福岡中学校",where:"福岡中学校"},
  {date:"2026-12-23",time:"10:00",title:"OKC vs Pistons",where:"Paycom Center"},
  {date:"2026-12-24",time:"10:00",title:"OKC @ Pelicans",where:"Smoothie King Center"},
  {date:"2026-12-24",time:"20:00",title:"バスケ｜中央体育館（奥）｜通常開催",where:"中央体育館（奥）"},
@@ -210,17 +209,19 @@ schedule:[
  {date:"2027-02-03",time:"11:00",title:"OKC @ Nuggets",where:"Ball Arena"},
  {date:"2027-02-05",time:"10:00",title:"OKC @ Bulls",where:"United Center"},
  {date:"2027-02-06",time:"All day",title:"会社休み",where:""},
+ {date:"2027-02-06",time:"11:30",title:"OKC vs Pacers",where:"Paycom Center"},
  {date:"2027-02-11",time:"All day",title:"建国記念の日",where:""},
  {date:"2027-02-17",time:"20:00",title:"ももち体育館",where:""},
  {date:"2027-02-23",time:"All day",title:"天皇誕生日",where:""},
  {date:"2027-03-03",time:"All day",title:"雛祭り",where:""},
  {date:"2027-03-21",time:"All day",title:"春分の日",where:""},
+ {date:"2027-03-22",time:"All day",title:"春分の日 振替休日",where:""},
 ],
 /* Monthly stats, recomputed by the daily update from the calendar.
    hoops = title contains バスケ (excl. 日本代表 viewing) + OWN PACE session.
    places = basketball venues, court suffixes stripped, top 3. */
-stats:{updated:"2026-12-22",months:[
- {month:"2026-12",label:"12月",hoopsDone:10,hoopsPlanned:5,
+stats:{updated:"2026-12-23",months:[
+ {month:"2026-12",label:"12月",hoopsDone:11,hoopsPlanned:4,
   places:[["中央体育館",3],["舞鶴中学校",3],["福岡中学校",2]],
   drink:3,okc:13,sf:4},
  {month:"2026-11",label:"11月",hoopsDone:12,hoopsPlanned:0,
@@ -369,7 +370,7 @@ function renderSchedule(){sheet.classList.remove("ownpace");sheetTitle.textConte
   shown.filter(e=>e.date===ds).map(e=>`<div class="row"><time>${esc(e.time)}</time><div>${esc(e.title)} <span class="where">${esc(e.where)}</span></div></div>`).join("")
  ).join(""):'<p class="empty">Nothing planned.</p>')
  +(rest>0?`<p class="hint">+${rest} more</p>`:"")
- +`<p class="hint">Calendar snapshot from Dec 22, 2026 (90 days).</p>`;}
+ +`<p class="hint">Calendar snapshot from Dec 23, 2026 (90 days).</p>`;}
 
 /* bring list: inferred from upcoming schedule, next 7 days */
 function bringItems(e){
