@@ -1,5 +1,5 @@
-/* Nichijo Matome prototype service worker v20 */
-const CACHE = "nichijo-prototype-v20";
+/* Nichijo Matome prototype service worker v21 */
+const CACHE = "nichijo-prototype-v21";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon.png", "./icon-192.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
